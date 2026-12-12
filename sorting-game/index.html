@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sort It! – Multimodal Sorting Game</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍎</text></svg>" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main id="app">
+
+    <!-- ========== 1. MENU: choose interaction mode ========== -->
+    <section id="screen-menu" class="screen active">
+      <h1>Sort It!</h1>
+      <p class="subtitle">Items fall from the sky. Sort <b>Fruit</b> to the <b>left</b> and <b>Trash</b> to the <b>right</b>.</p>
+
+      <label class="participant">
+        Participant ID
+        <input id="participant-id" type="text" placeholder="e.g. P01" autocomplete="off" />
+      </label>
+
+      <h2>Choose an interaction mode</h2>
+      <div id="mode-list" class="mode-list"></div>
+
+      <button id="btn-start" class="primary" disabled>Start</button>
+    </section>
+
+    <!-- ========== 2. GAME ========== -->
+    <section id="screen-game" class="screen">
+      <div class="game-topbar">
+        <span id="mode-label"></span>
+        <button id="btn-quit" class="ghost">Quit</button>
+      </div>
+
+      <canvas id="game-canvas"></canvas>
+
+      <!-- Only shown in "button" mode (ButtonInput toggles .hidden) -->
+      <div id="button-controls" class="button-controls hidden">
+        <button id="btn-left" class="dir-btn">◀ LEFT</button>
+        <button id="btn-right" class="dir-btn">RIGHT ▶</button>
+      </div>
+    </section>
+
+    <!-- ========== 3. RESULTS ========== -->
+    <section id="screen-results" class="screen">
+      <h1>Results</h1>
+      <div id="results-stats" class="stats"></div>
+      <div class="actions">
+        <button id="btn-again" class="primary">Play again</button>
+        <button id="btn-menu">Change mode</button>
+      </div>
+      <div class="actions small">
+        <button id="btn-download" class="ghost">Download this session (CSV)</button>
+        <button id="btn-download-all" class="ghost">Download all sessions (CSV)</button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ES modules: must be served over http(s), not opened as file:// -->
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

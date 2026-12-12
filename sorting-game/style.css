@@ -1,0 +1,221 @@
+/* ============================================================
+   Macaron palette
+   Each colour has: base (fills), -soft (backgrounds), -deep (text / borders,
+   dark enough to stay readable on the light background).
+   ============================================================ */
+:root {
+  --cream: #fff7f0;
+  --white: #ffffff;
+  --text: #4a3b52;
+  --muted: #7a6882;
+  --line: #f0e2e8;
+
+  --pink: #f7b8cf;     --pink-soft: #fde2ec;     --pink-deep: #c94f80;
+  --mint: #bfe9d9;     --mint-soft: #e3f6ee;     --mint-deep: #2f8f6b;
+  --lavender: #dcd3f7; --lavender-soft: #efebfc; --lavender-deep: #6f5db0;
+  --lemon: #ffedb0;    --lemon-soft: #fff7da;    --lemon-deep: #9a7000;
+  --peach: #ffd3bf;    --peach-soft: #ffede4;    --peach-deep: #b8582f;
+  --sky: #c4e3f5;      --sky-soft: #e6f3fb;      --sky-deep: #2f7da8;
+
+  --radius: 18px;
+  --shadow: 0 8px 24px rgba(74, 59, 82, 0.08);
+  --shadow-lg: 0 14px 40px rgba(74, 59, 82, 0.12);
+  --font: "Nunito", "Quicksand", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  color: var(--text);
+  font-family: var(--font);
+  display: flex;
+  justify-content: center;
+  background:
+    radial-gradient(circle at 8% 12%, var(--pink-soft) 0, transparent 28%),
+    radial-gradient(circle at 92% 18%, var(--lavender-soft) 0, transparent 30%),
+    radial-gradient(circle at 85% 90%, var(--mint-soft) 0, transparent 30%),
+    radial-gradient(circle at 10% 88%, var(--lemon-soft) 0, transparent 26%),
+    var(--cream);
+  background-attachment: fixed;
+}
+
+#app { width: 100%; max-width: 860px; padding: 28px 16px; }
+
+/* ---- screens ---- */
+.screen { display: none; flex-direction: column; align-items: center; gap: 18px; }
+.screen.active { display: flex; }
+
+/* menu & results sit on a white "card" */
+#screen-menu,
+#screen-results {
+  background: var(--white);
+  border-radius: 28px;
+  padding: 36px 32px;
+  box-shadow: var(--shadow-lg);
+}
+
+h1 {
+  margin: 0;
+  font-size: 2.8rem;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  background: linear-gradient(90deg, var(--pink-deep), var(--lavender-deep));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+h2 { margin: 8px 0 0; font-size: 1.1rem; color: var(--muted); font-weight: 700; }
+.subtitle { margin: 0; color: var(--muted); text-align: center; line-height: 1.5; }
+.subtitle b:nth-of-type(1),
+.subtitle b:nth-of-type(2) { color: var(--mint-deep); }
+.subtitle b:nth-of-type(3),
+.subtitle b:nth-of-type(4) { color: var(--lavender-deep); }
+
+/* ---- buttons ---- */
+button {
+  font: inherit;
+  font-weight: 700;
+  color: var(--text);
+  background: var(--white);
+  border: 2px solid var(--line);
+  border-radius: 999px;
+  padding: 10px 20px;
+  cursor: pointer;
+  transition: transform 0.08s, box-shadow 0.15s, background 0.15s, border-color 0.15s;
+}
+button:hover:not(:disabled) { border-color: var(--pink); box-shadow: var(--shadow); }
+button:active:not(:disabled) { transform: translateY(2px) scale(0.98); }
+button:disabled { opacity: 0.5; cursor: not-allowed; }
+button:focus-visible { outline: 3px solid var(--sky); outline-offset: 2px; }
+
+button.primary {
+  background: var(--pink);
+  border-color: var(--pink);
+  color: var(--text);
+  font-size: 1.15rem;
+  padding: 13px 44px;
+  box-shadow: 0 6px 0 var(--pink-deep);
+}
+button.primary:hover:not(:disabled) { border-color: var(--pink); box-shadow: 0 6px 0 var(--pink-deep); filter: brightness(1.03); }
+button.primary:active:not(:disabled) { transform: translateY(4px); box-shadow: 0 2px 0 var(--pink-deep); }
+button.primary:disabled { box-shadow: none; }
+
+button.ghost { background: transparent; color: var(--muted); }
+
+/* ---- menu ---- */
+.participant { display: flex; align-items: center; gap: 10px; color: var(--muted); font-weight: 700; }
+.participant input {
+  font: inherit; color: var(--text); background: var(--cream);
+  border: 2px solid var(--line); border-radius: 999px; padding: 8px 16px; width: 150px;
+  transition: border-color 0.15s;
+}
+.participant input:focus { outline: none; border-color: var(--sky); background: var(--white); }
+
+.mode-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 14px;
+  width: 100%;
+}
+
+/* each card gets its own macaron colour */
+.mode-card { --c: var(--pink); --c-soft: var(--pink-soft); --c-deep: var(--pink-deep); }
+.mode-card:nth-child(2) { --c: var(--sky); --c-soft: var(--sky-soft); --c-deep: var(--sky-deep); }
+.mode-card:nth-child(3) { --c: var(--peach); --c-soft: var(--peach-soft); --c-deep: var(--peach-deep); }
+.mode-card:nth-child(4) { --c: var(--lavender); --c-soft: var(--lavender-soft); --c-deep: var(--lavender-deep); }
+
+.mode-card {
+  position: relative;
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+  padding: 22px 12px 18px;
+  background: var(--white);
+  border: 2px solid var(--line);
+  border-radius: var(--radius);
+  text-align: center;
+}
+.mode-card:hover:not(:disabled) { border-color: var(--c); }
+.mode-card.selected {
+  background: var(--c-soft);
+  border-color: var(--c-deep);
+  box-shadow: 0 6px 0 var(--c);
+}
+.mode-icon {
+  display: grid; place-items: center;
+  width: 60px; height: 60px;
+  font-size: 1.9rem;
+  border-radius: 50%;
+  background: var(--c-soft);
+  border: 2px solid var(--c);
+}
+.mode-card.selected .mode-icon { background: var(--white); }
+.mode-name { font-weight: 800; }
+.mode-desc { font-size: 0.85rem; color: var(--muted); font-weight: 600; }
+.mode-card:disabled { filter: grayscale(0.7); }
+.badge {
+  position: absolute; top: 8px; right: 8px;
+  font-size: 0.68rem; font-weight: 800;
+  padding: 2px 8px; border-radius: 999px;
+  background: var(--lemon); color: var(--lemon-deep);
+}
+
+/* ---- game ---- */
+.game-topbar { width: 100%; max-width: 800px; display: flex; justify-content: space-between; align-items: center; }
+#mode-label {
+  font-weight: 800; color: var(--text);
+  background: var(--white); padding: 8px 16px; border-radius: 999px;
+  box-shadow: var(--shadow);
+}
+
+#game-canvas {
+  width: 100%;
+  max-width: 800px;
+  aspect-ratio: 4 / 3;
+  border-radius: 24px;
+  border: 4px solid var(--white);
+  background: var(--cream);
+  box-shadow: var(--shadow-lg);
+  display: block;
+}
+
+.button-controls { display: flex; gap: 18px; width: 100%; max-width: 800px; }
+.button-controls.hidden { display: none; }
+.dir-btn {
+  flex: 1;
+  font-size: 1.5rem; font-weight: 800;
+  padding: 22px 0;
+  border-radius: 22px;
+  border-width: 3px;
+  user-select: none; touch-action: manipulation;
+}
+/* same colours as the bins on the canvas: fruit = mint, trash = lavender */
+#btn-left  { background: var(--mint);     border-color: var(--mint-deep);     color: var(--mint-deep);     box-shadow: 0 6px 0 var(--mint-deep); }
+#btn-right { background: var(--lavender); border-color: var(--lavender-deep); color: var(--lavender-deep); box-shadow: 0 6px 0 var(--lavender-deep); }
+#btn-left:hover  { border-color: var(--mint-deep);     box-shadow: 0 6px 0 var(--mint-deep); }
+#btn-right:hover { border-color: var(--lavender-deep); box-shadow: 0 6px 0 var(--lavender-deep); }
+.dir-btn:active { transform: translateY(4px) !important; }
+#btn-left:active  { box-shadow: 0 2px 0 var(--mint-deep); }
+#btn-right:active { box-shadow: 0 2px 0 var(--lavender-deep); }
+
+/* ---- results ---- */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 14px; width: 100%;
+}
+.stat { --c-soft: var(--lavender-soft); --c-deep: var(--lavender-deep); }
+.stat:nth-child(2) { --c-soft: var(--mint-soft);  --c-deep: var(--mint-deep); }
+.stat:nth-child(3) { --c-soft: var(--pink-soft);  --c-deep: var(--pink-deep); }
+.stat:nth-child(4) { --c-soft: var(--lemon-soft); --c-deep: var(--lemon-deep); }
+.stat:nth-child(5) { --c-soft: var(--sky-soft);   --c-deep: var(--sky-deep); }
+.stat {
+  background: var(--c-soft);
+  border-radius: var(--radius);
+  padding: 18px 12px;
+  text-align: center;
+}
+.stat .value { font-size: 2rem; font-weight: 800; color: var(--c-deep); }
+.stat .label { color: var(--muted); font-size: 0.85rem; font-weight: 700; margin-top: 4px; }
+.actions { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+.actions.small button { font-size: 0.9rem; }
