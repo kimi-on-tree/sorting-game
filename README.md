@@ -13,15 +13,17 @@ You only need **Google Chrome** and **Python 3**. No other installation.
 
 ### 1. Get the code
 
-**Option A – no Git (easiest):**
+**Option A – with Git (needed if you will change code):**
+```bash
+git clone https://github.com/kimi-on-tree/sorting-game.git
+```
+Then create your own branch before changing anything – see
+[Working on the code: your own branch](#working-on-the-code-your-own-branch).
+
+**Option B – no Git (only to play / test):**
 On the GitHub repo page click the green **Code** button → **Download ZIP**, then unzip it
 (e.g. to your Desktop). You get a folder called `sorting-game` (or `sorting-game-main`).
-
-**Option B – with Git:**
-```bash
-git clone https://github.com/<USERNAME>/sorting-game.git
-```
-To get the latest changes later: `cd sorting-game` then `git pull`.
+You cannot upload changes from a ZIP copy.
 
 ### 2. Check that Python is installed
 
@@ -77,6 +79,68 @@ Go back to the terminal and press `Ctrl + C` (also on Mac). Then you can close i
 
 **Alternative for VS Code users:** install the **Live Server** extension, open the folder,
 right-click `index.html` → **Open with Live Server**.
+
+## Working on the code: your own branch
+
+Everyone works on **their own branch**. Nobody commits directly to `main`.
+Changes reach `main` only through a **Pull Request** on GitHub, so one person's half-finished
+work never breaks the game for everyone else.
+
+### Once: set up
+
+1. Install Git if `git --version` gives an error:
+   **Windows:** <https://git-scm.com/download/win> (keep the default options) ·
+   **Mac:** running `git --version` offers to install it.
+2. Ask the repo owner to add you as a **collaborator** on GitHub
+   (repo → Settings → Collaborators). Accept the invitation e-mail.
+3. Clone the repo (step 1, Option A) and go into the folder:
+   ```bash
+   cd sorting-game
+   ```
+4. Create your branch and upload it. Use your name (lowercase, no spaces), e.g. `anna`:
+   ```bash
+   git switch -c <your-name>
+   git push -u origin <your-name>
+   ```
+   The first push may open a browser window to log in to GitHub.
+
+### Every time you start working
+
+```bash
+git switch <your-name>        # 1. make sure you are on YOUR branch
+git fetch origin              # 2. download what others merged into main
+git merge origin/main         # 3. bring it into your branch
+```
+Step 2–3 keep your branch close to `main`, so merging back later is easy.
+
+### Save and upload your work
+```bash
+git status                    # see what you changed
+git add .
+git commit -m "Short description, e.g. gesture: detect hand position"
+git push
+```
+
+Check which branch you are on any time with `git status` (first line: `On branch ...`).
+
+### When a feature works: Pull Request into `main`
+
+1. Bring in the latest `main` (`git fetch origin` + `git merge origin/main`) and test the game once more.
+2. `git push`.
+3. On GitHub, open the repo → **Pull requests** → **New pull request** →
+   base: `main`, compare: `<your-name>` → **Create pull request**.
+   Write in a few lines what you changed and how to test it.
+4. Another group member tries it and clicks **Merge pull request**.
+5. Keep working on your branch afterwards (start again with "Every time you start working").
+
+### If something goes wrong
+
+| Situation | What to do |
+|---|---|
+| `git merge` says **CONFLICT** | Two people changed the same lines. Open the files it lists in VS Code, choose the right version in the highlighted blocks (**Accept Current / Incoming / Both**), then `git add .` and `git commit`. Unsure? Ask in the group chat before committing. |
+| `git push` is rejected (`fetch first`) | Run `git pull`, then `git push` again. |
+| You committed on `main` by mistake (not pushed yet) | `git switch -c <your-name>-fix` keeps your work on a new branch; ask the group how to continue. |
+| You changed `js/config.js` only to try something | Don't commit it: `git restore js/config.js`. Shared settings (speed, items) are agreed in the group first. |
 
 ## Project structure
 
