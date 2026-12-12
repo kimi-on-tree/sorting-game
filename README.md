@@ -4,6 +4,58 @@ Items fall from the top. Sort **Fruit → LEFT** and **Trash → RIGHT**.
 Each item falls faster than the previous one. The same game can be played with
 different input modalities (buttons, voice, hand gesture, eye tracking).
 
+## What the study investigates
+
+**Research question:** How do different input modalities compare in a fast, time-pressured
+binary choice task, in terms of speed and accuracy, and at what speed does each one stop
+being usable?
+
+The game is only a controlled task; the **input modality is the one thing that changes**:
+
+| Condition | Input | Role |
+|---|---|---|
+| Buttons | Click LEFT / RIGHT on screen | **Baseline** (familiar, fast input) |
+| Voice | Say "left" / "right" (laptop microphone) | Compared with the baseline |
+| Hand gesture | Gesture at the webcam | Compared with the baseline |
+| Eye tracking | Look at the bin (Tobii eye tracker) | Compared with the baseline |
+
+### Design decisions (and why)
+
+- **Same game for every modality.** Items, rules, feedback and difficulty curve are identical;
+  each modality only sends "left" / "right" to the shared game core. Any difference in
+  results can therefore be attributed to the modality.
+- **The sorting decision is deliberately easy** (fruit vs. trash). Mistakes should come from the
+  input method, not from not knowing the answer.
+- **Difficulty = time pressure.** The time an item needs to reach the "too slow" line shrinks
+  from 2.0 s (item 1) to 0.5 s (item 30) – see `js/config.js`. Every modality starts easy and
+  is pushed towards its limit; where it starts to miss is its **speed limit**.
+- **Buttons are the baseline and may stay near 100 %.** That shows the task itself is doable,
+  so lower scores in the other conditions are caused by the modality.
+- Difficulty depends on the **item number, not elapsed time**, so a slow modality does not get
+  easier items.
+
+### What we measure (logged automatically, one row per item)
+
+- **Accuracy**: correct / wrong / too slow (miss) for each item.
+- **Reaction time** (`rtMs`): item appears → command recognised, including the system's
+  recognition delay.
+- **Time available** (`timeLimitMs`): lets us plot accuracy against speed per modality.
+- **Recognition latency** (voice: `onsetToCommandMs`): start of speech → command recognised.
+
+Planned analysis: compare each modality with the baseline – accuracy as a function of
+`timeLimitMs`, the speed at which accuracy drops, and the extra reaction time compared with buttons.
+
+First pilot (1 person, old curve 2.5 → 0.5 s): buttons 100 % / 559 ms, voice 80 % / 916 ms.
+
+### Still to decide as a group
+
+- [ ] Hypotheses (e.g. expected ranking of the modalities)
+- [ ] Subjective measures after each condition (e.g. a workload or usability questionnaire)
+- [ ] Number of participants and how to recruit them
+- [ ] Order of conditions per participant (e.g. counterbalanced, so later conditions don't benefit from practice)
+- [ ] Practice round before each condition
+- [ ] Final difficulty curve (after pilots of gesture and eye tracking)
+
 ## Getting started (for teammates)
 
 You only need **Google Chrome** and **Python 3**. No other installation.
