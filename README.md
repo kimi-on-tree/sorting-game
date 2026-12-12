@@ -4,17 +4,75 @@ Items fall from the top. Sort **Fruit → LEFT** and **Trash → RIGHT**.
 Each item falls faster than the previous one. The same game can be played with
 different input modalities (buttons, voice, hand gesture, eye tracking).
 
-## Run it
+## Getting started (for teammates)
 
-ES modules need a local web server (opening `index.html` as `file://` will NOT work):
+You only need **Google Chrome** and **Python 3**. No other installation.
 
+> ⚠️ Double-clicking `index.html` will show a blank/broken page.
+> The game must be opened through a small local web server (step 3). This is normal.
+
+### 1. Get the code
+
+**Option A – no Git (easiest):**
+On the GitHub repo page click the green **Code** button → **Download ZIP**, then unzip it
+(e.g. to your Desktop). You get a folder called `sorting-game` (or `sorting-game-main`).
+
+**Option B – with Git:**
 ```bash
-cd sorting-game
-python -m http.server 8000      # on Windows use `python`, not `python3`
-# open http://localhost:8000 in Chrome
+git clone https://github.com/<USERNAME>/sorting-game.git
 ```
+To get the latest changes later: `cd sorting-game` then `git pull`.
 
-`localhost` counts as a secure context, so the microphone and camera will also work there later.
+### 2. Check that Python is installed
+
+Open a terminal:
+- **Mac:** press `Cmd + Space`, type **Terminal**, press Enter.
+- **Windows:** press the Windows key, type **cmd**, press Enter.
+
+Type:
+```bash
+python3 --version      # Mac
+python --version       # Windows
+```
+If you see something like `Python 3.12.1`, you are good.
+If not, install it from <https://www.python.org/downloads/>
+(**Windows:** tick **"Add python.exe to PATH"** on the first installer screen).
+
+### 3. Start the game
+
+In the terminal, go into the code folder. Easiest way: type `cd ` (with a space), then
+**drag the `sorting-game` folder into the terminal window** and press Enter.
+
+Then start the server:
+```bash
+python3 -m http.server 8000     # Mac
+python -m http.server 8000      # Windows
+```
+You should see `Serving HTTP on ... port 8000`. **Leave this terminal window open** while playing.
+
+### 4. Play
+
+Open **Chrome** and go to: **<http://localhost:8000>**
+
+Enter a participant ID, choose a mode, press **Start**.
+
+### 5. Stop
+
+Go back to the terminal and press `Ctrl + C` (also on Mac). Then you can close it.
+
+### Troubleshooting
+
+| Problem | Fix |
+|---|---|
+| Blank page / nothing happens | You opened the file directly. Use `http://localhost:8000` (step 3–4). |
+| `python3: command not found` (Mac) / `'python' is not recognized` (Windows) | Install Python (step 2). On Windows try `py -m http.server 8000`. |
+| `Address already in use` | Port 8000 is busy. Use another number, e.g. `python3 -m http.server 8080`, then open `http://localhost:8080`. |
+| Page shows a list of files instead of the game | You started the server in the wrong folder. `cd` into the folder that contains `index.html`. |
+| Old version still showing after `git pull` | Hard-refresh Chrome: `Cmd + Shift + R` (Mac) / `Ctrl + Shift + R` (Windows). |
+| Mic / camera not working (later modes) | Use Chrome, open via `localhost` (not an IP address), and click **Allow** when asked. |
+
+**Alternative for VS Code users:** install the **Live Server** extension, open the folder,
+right-click `index.html` → **Open with Live Server**.
 
 ## Project structure
 
@@ -33,7 +91,7 @@ js/
   inputs/
     base.js           InputModality base class (the interface every mode implements)
     button.js         ✅ Mode 1: on-screen buttons
-    voice.js          ✅ Mode 2: speech (Web Speech API, Chrome / Edge)
+    voice.js          ⏳ Mode 2: speech (stub + hints)
     gesture.js        ⏳ Mode 3: webcam hand gesture (stub + hints)
     eyetracker.js     ⏳ Mode 4: Tobii eye tracker (stub + hints)
     index.js          registry shown on the menu (set available: true when done)
@@ -67,18 +125,8 @@ outcome (correct|wrong|miss), rtMs, speed, source, extra, timestamp`
 `rtMs` = time from the item appearing to the command being recognised
 (so for speech/gesture it includes recognition latency).
 
-## Voice mode
-
-- Chrome or Edge only; needs internet (recognition runs on Google / Microsoft servers –
-  mention this in the consent form).
-- Commands fire on the *interim* transcript, so they don't wait for the end of the sentence.
-- Misrecognitions ("write" for "right", "lift" for "left") are mapped in `WORDS` at the top of
-  `js/inputs/voice.js`. Watch the **Heard** line in the debug panel and add what you see.
-- `extra.onsetToCommandMs` in the log = time from speech onset (mic level threshold) to the
-  recognised command, i.e. the recognition latency. Use it to tune the speed curve.
-
 ## Before user testing
 
-- Set `debugKeyboard: false` and `debugPanel: false` in `config.js`.
+- Set `debugKeyboard: false` in `config.js`.
 - Optionally set `seed` to a number so everyone gets the same item order.
 - Use "Download all sessions (CSV)" at the end of the day; data lives in that browser's localStorage.
