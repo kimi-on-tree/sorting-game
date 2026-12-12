@@ -19,7 +19,7 @@ export const MODALITIES = [
     id: 'voice',
     label: 'Voice',
     icon: '🎤',
-    description: 'Say “left” or “right” (Chrome / Edge)',
+    description: 'Say “left” or “right”',
     available: true,
     create: (onCommand) => new VoiceInput(onCommand),
   },

@@ -91,7 +91,13 @@ async function startGame() {
   if (input !== thisInput || !game) return; // Quit was pressed during the permission prompt
 
   logger.beginSession({ participantId, mode: selectedMode.id });
-  game.start();
+  try {
+    game.start();
+  } catch (err) {
+    console.error(err);
+    alert(err.message);
+    quitGame();
+  }
 }
 
 function stopInput() {

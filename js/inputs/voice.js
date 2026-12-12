@@ -1,16 +1,60 @@
 // Mode 2: speech – say "left" / "right" into the laptop microphone.
 //
-// How it works
-//   * Web Speech API (Chrome / Edge). Recognition runs on the browser vendor's servers,
-//     so it needs an internet connection and audio leaves the machine (mention in consent form).
-//   * interimResults = true → we react to the *interim* transcript, i.e. as soon as the word is
-//     recognised, without waiting for the end of the sentence.
-//   * A second, local audio pipeline (AnalyserNode) drives the mic-level meter and detects when the
-//     user *started* speaking. "speech onset → command" = recognition latency, logged per trial
-//     as extra.onsetToCommandMs (approximate: threshold-based, ±1 frame ≈ 17 ms).
+// Two recognition engines (CONFIG.voiceEngine):
+//
+//   'vosk'      (default) Vosk / Kaldi speech recogniser running locally in the browser (WebAssembly),
+//               with its vocabulary restricted to "left" / "right" (a grammar). Because it can only
+//               choose between those two words (or "unknown"), short isolated commands are recognised
+//               reliably, typically ~0.3–0.4 s after speech onset (partial results).
+//               No audio leaves the machine. Library (~6 MB) + English model (~41 MB) are downloaded
+//               the first time and then cached by the browser.
+//
+//   'webspeech' Web Speech API (Chrome / Edge). General dictation on the browser vendor's servers:
+//               needs internet, audio leaves the machine, often misses single short words.
+//               interimResults = true → react to the *interim* transcript.
+//
+// Shared by both: a local audio pipeline (AnalyserNode) drives the mic-level meter and detects when
+// the user *started* speaking. "speech onset → command" = recognition latency, logged per trial as
+// extra.onsetToCommandMs (approximate: threshold-based, ±1 frame ≈ 17 ms).
 
 import { CONFIG } from '../config.js';
 import { InputModality } from './base.js';
+
+// ---------------------------------------------------------------- vosk engine
+const VOSK_LIB = 'https://cdn.jsdelivr.net/npm/vosk-browser@0.0.8/dist/vosk.js';
+const VOSK_GRAMMAR = JSON.stringify(['left', 'right', '[unk]']);
+let voskModelPromise = null; // the model is loaded once per page and reused for every round
+
+function loadScript(src) {
+  return new Promise((resolve, reject) => {
+    const s = document.createElement('script');
+    s.src = src;
+    s.onload = resolve;
+    s.onerror = () => reject(new Error(`Could not download ${src} – check the internet connection.`));
+    document.head.appendChild(s);
+  });
+}
+
+function loadVoskModel() {
+  voskModelPromise ??= (async () => {
+    if (!window.Vosk) await loadScript(VOSK_LIB);
+    return window.Vosk.createModel(CONFIG.voskModelUrl);
+  })().catch((err) => {
+    voskModelPromise = null; // allow a retry on the next Start
+    throw err ?? new Error('Could not load the Vosk speech model.');
+  });
+  return voskModelPromise;
+}
+
+function withTimeout(promise, ms, message) {
+  let timer;
+  return Promise.race([
+    promise,
+    new Promise((_, reject) => { timer = setTimeout(() => reject(new Error(message)), ms); }),
+  ]).finally(() => clearTimeout(timer));
+}
+
+// ---------------------------------------------------------------- transcript → commands
 
 // Words the recogniser often returns instead of "left" / "right".
 // Watch the "Heard" line in the debug panel and add what you see during testing.
@@ -70,8 +114,11 @@ export class VoiceInput extends InputModality {
 
   // ------------------------------------------------------------------ lifecycle
   async start() {
+    this.engine = CONFIG.voiceEngine === 'webspeech' ? 'webspeech' : 'vosk';
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!SR) throw new Error('This browser has no speech recognition. Please use Chrome or Edge.');
+    if (this.engine === 'webspeech' && !SR) {
+      throw new Error('This browser has no speech recognition. Use Chrome / Edge, or set voiceEngine: "vosk".');
+    }
     if (!window.isSecureContext) throw new Error('Speech input needs http://localhost or https://');
 
     this.active = true;
@@ -92,13 +139,26 @@ export class VoiceInput extends InputModality {
     if (!this.active) { this.stop(); return; } // user quit while the permission prompt was open
 
     this.startMeter();
-    this.setState('Connecting to speech service…');
-    await this.startRecognition(SR);
+    if (this.engine === 'vosk') {
+      await this.startVosk();
+    } else {
+      this.setState('Connecting to speech service…');
+      await this.startRecognition(SR);
+    }
     if (!this.active) { this.stop(); return; }
   }
 
   stop() {
     this.active = false;
+    if (this.voskNode) {
+      this.voskNode.onaudioprocess = null;
+      this.voskNode.disconnect();
+      this.voskNode = null;
+    }
+    if (this.vosk) {
+      try { this.vosk.remove(); } catch { /* model worker already gone */ }
+      this.vosk = null;
+    }
     if (this.rec) {
       this.rec.onresult = this.rec.onerror = this.rec.onend = this.rec.onstart = null;
       try { this.rec.abort(); } catch { /* already stopped */ }
@@ -107,13 +167,54 @@ export class VoiceInput extends InputModality {
     cancelAnimationFrame(this.meterRaf);
     this.stream?.getTracks().forEach((t) => t.stop());
     this.stream = null;
+    this.audioSource = null;
     this.audioCtx?.close().catch(() => {});
     this.audioCtx = null;
     this.panel?.remove();
     this.panel = null;
   }
 
-  // ------------------------------------------------------------------ recognition
+  // ------------------------------------------------------------------ vosk engine
+  async startVosk() {
+    this.setState('Loading speech model… (first time: ~45 MB download, then cached)');
+    const model = await withTimeout(loadVoskModel(), 120000, 'Downloading the speech model timed out.');
+    if (!this.active) return;
+
+    const rec = new model.KaldiRecognizer(this.audioCtx.sampleRate, VOSK_GRAMMAR);
+    this.vosk = rec;
+    this.utterance = 0; // CommandTracker index: one per utterance (ends with a final "result")
+    this.tracker.reset();
+    rec.on('partialresult', (m) => this.handleVoskText(m?.result?.partial ?? '', false));
+    rec.on('result', (m) => this.handleVoskText(m?.result?.text ?? '', true));
+
+    // Feed the same microphone stream that drives the level meter into the recogniser.
+    // ScriptProcessor is deprecated but simple and still supported everywhere; 2048 samples ≈ 46 ms.
+    const node = this.audioCtx.createScriptProcessor(2048, 1, 1);
+    node.onaudioprocess = (e) => { if (this.vosk) this.vosk.acceptWaveform(e.inputBuffer); };
+    this.audioSource.connect(node);
+    node.connect(this.audioCtx.destination); // required for onaudioprocess to fire (outputs silence)
+    this.voskNode = node;
+    this.setState('Listening – say “left” or “right”', 'ok');
+  }
+
+  handleVoskText(text, isFinal) {
+    const now = performance.now();
+    const clean = text.replace(/\[unk\]/g, '').trim();
+    if (clean) this.showTranscript(clean, isFinal);
+    for (const dir of this.tracker.update(this.utterance, clean)) {
+      const latency = this.takeOnsetLatency(now);
+      this.emit(dir, {
+        engine: 'vosk',
+        transcript: clean,
+        final: isFinal,
+        onsetToCommandMs: latency,
+      }, now);
+      this.showCommand(dir, latency);
+    }
+    if (isFinal) this.utterance += 1;
+  }
+
+  // ------------------------------------------------------------------ webspeech engine
   startRecognition(SR) {
     const rec = new SR();
     rec.lang = CONFIG.voiceLang;
@@ -160,6 +261,7 @@ export class VoiceInput extends InputModality {
       for (const dir of this.tracker.update(i, text)) {
         const latency = this.takeOnsetLatency(now);
         this.emit(dir, {
+          engine: 'webspeech',
           transcript: text,
           final: res.isFinal,
           confidence: Math.round((res[0].confidence || 0) * 100) / 100,
@@ -207,7 +309,8 @@ export class VoiceInput extends InputModality {
     ctx.resume?.();
     const analyser = ctx.createAnalyser();
     analyser.fftSize = 1024;
-    ctx.createMediaStreamSource(this.stream).connect(analyser);
+    this.audioSource = ctx.createMediaStreamSource(this.stream); // also feeds the vosk engine
+    this.audioSource.connect(analyser);
     const buf = new Float32Array(analyser.fftSize);
 
     this.noise = 0.01;          // running estimate of background noise (RMS)

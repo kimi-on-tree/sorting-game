@@ -23,6 +23,8 @@ export const LAYOUT = {
   },
 };
 
+const FALL_DISTANCE = LAYOUT.deadlineY - LAYOUT.spawnY; // px from spawn to the "too slow" line
+
 const lerp = (a, b, t) => a + (b - a) * t;
 const easeOutCubic = (t) => 1 - Math.pow(1 - t, 3);
 
@@ -47,6 +49,13 @@ export class Game {
 
   // ------------------------------------------------------------------ lifecycle
   start() {
+    // Fail loudly instead of drawing a frozen item at (0,0) when speed would be NaN.
+    const bad = ['firstItemSec', 'lastItemSec'].filter((k) => !(CONFIG[k] > 0));
+    if (bad.length) {
+      throw new Error(`config.js: ${bad.join(', ')} must be positive numbers. ` +
+        'If you just edited the code, the browser may be using a cached file: press Ctrl+F5.');
+    }
+
     const rng = createRng(CONFIG.seed);
     this.sequence = buildSequence(CONFIG.totalItems, rng);
     this.index = -1;
@@ -87,8 +96,15 @@ export class Game {
   }
 
   // ------------------------------------------------------------------ difficulty
+  /** Seconds item `index` needs to reach the "too slow" line. */
+  fallTimeFor(index) {
+    const t = Math.min(1, index / Math.max(1, CONFIG.totalItems - 1));
+    return CONFIG.firstItemSec + (CONFIG.lastItemSec - CONFIG.firstItemSec) * t;
+  }
+
+  /** Falling speed in canvas px / second. */
   speedFor(index) {
-    return Math.min(CONFIG.maxSpeed, CONFIG.baseSpeed + CONFIG.speedIncrement * index);
+    return FALL_DISTANCE / this.fallTimeFor(index);
   }
 
   spawnNext() {
@@ -146,6 +162,7 @@ export class Game {
       outcome,
       rtMs: rt ?? '',
       speed: Math.round(it.speed),
+      timeLimitMs: Math.round(this.fallTimeFor(this.index) * 1000), // time available for this item
       source: meta.source ?? '',
       extra: meta.extra ? JSON.stringify(meta.extra) : '',
     });
@@ -233,7 +250,7 @@ export class Game {
       hint: this.hint,
       stats: this.stats,
       progress: { current: Math.max(0, this.index + 1), total: this.sequence.length },
-      speedFactor: this.speedFor(currentIndex) / CONFIG.baseSpeed,
+      speedFactor: this.speedFor(currentIndex) / this.speedFor(0),
       modeLabel: this.modeLabel,
     };
   }

@@ -45,10 +45,14 @@ In the terminal, go into the code folder. Easiest way: type `cd ` (with a space)
 
 Then start the server:
 ```bash
-python3 -m http.server 8000     # Mac
-python -m http.server 8000      # Windows
+python3 serve.py     # Mac
+python serve.py      # Windows
 ```
-You should see `Serving HTTP on ... port 8000`. **Leave this terminal window open** while playing.
+You should see `Open http://localhost:8000`. **Leave this terminal window open** while playing.
+
+(`serve.py` is the same as `python -m http.server`, but it stops the browser from caching old
+code files. With plain `http.server`, an edited `.js` file can be mixed with an old cached one
+and the game breaks in strange ways.)
 
 ### 4. Play
 
@@ -65,8 +69,8 @@ Go back to the terminal and press `Ctrl + C` (also on Mac). Then you can close i
 | Problem | Fix |
 |---|---|
 | Blank page / nothing happens | You opened the file directly. Use `http://localhost:8000` (step 3–4). |
-| `python3: command not found` (Mac) / `'python' is not recognized` (Windows) | Install Python (step 2). On Windows try `py -m http.server 8000`. |
-| `Address already in use` | Port 8000 is busy. Use another number, e.g. `python3 -m http.server 8080`, then open `http://localhost:8080`. |
+| `python3: command not found` (Mac) / `'python' is not recognized` (Windows) | Install Python (step 2). On Windows try `py serve.py`. |
+| `Address already in use` | Port 8000 is busy. Use another number, e.g. `python3 serve.py 8080`, then open `http://localhost:8080`. |
 | Page shows a list of files instead of the game | You started the server in the wrong folder. `cd` into the folder that contains `index.html`. |
 | Old version still showing after `git pull` | Hard-refresh Chrome: `Cmd + Shift + R` (Mac) / `Ctrl + Shift + R` (Windows). |
 | Mic / camera not working (later modes) | Use Chrome, open via `localhost` (not an IP address), and click **Allow** when asked. |
@@ -91,7 +95,7 @@ js/
   inputs/
     base.js           InputModality base class (the interface every mode implements)
     button.js         ✅ Mode 1: on-screen buttons
-    voice.js          ⏳ Mode 2: speech (stub + hints)
+    voice.js          ✅ Mode 2: speech (Vosk, local, restricted to left/right)
     gesture.js        ⏳ Mode 3: webcam hand gesture (stub + hints)
     eyetracker.js     ⏳ Mode 4: Tobii eye tracker (stub + hints)
     index.js          registry shown on the menu (set available: true when done)
@@ -114,19 +118,36 @@ call `this.emit(...)` when a command is detected, and set `available: true` in `
 
 ## Difficulty
 
-`speed(i) = min(maxSpeed, baseSpeed + speedIncrement × i)` (px/s on an 800×600 canvas).
+The time an item needs to reach the "too slow" line shrinks linearly from `firstItemSec`
+(item 1) to `lastItemSec` (last item); see `js/config.js`. The logged `speed` is the resulting
+px/s on the 800×600 canvas.
 Speed depends on the **item number**, not elapsed time, so every modality faces the same speed curve.
+
+## Voice mode
+
+- Default engine (`voiceEngine: 'vosk'` in `config.js`): [Vosk](https://alphacephei.com/vosk/) runs
+  **locally in the browser** with its vocabulary restricted to "left" / "right". Commands fire on
+  partial results, ~0.3–0.4 s after you start speaking. No audio leaves the computer.
+- First start downloads ~45 MB (library + English model), then the browser caches it.
+  Needs internet the first time only.
+- The panel under the game shows mic level, what was heard, and the latency.
+  `extra.onsetToCommandMs` in the CSV = speech onset → command recognised.
+- Words that *sound* like the commands also trigger them ("write" → right, "light"/"lift" → left).
+  Unrelated words ("hello", "up", "okay", …) are ignored.
+- Alternative: `voiceEngine: 'webspeech'` (Chrome's cloud dictation). Less reliable for single words.
 
 ## Logged data (one row per item)
 
 `participant, mode, sessionId, sessionStart, trial, item, category, correctSide, response,
-outcome (correct|wrong|miss), rtMs, speed, source, extra, timestamp`
+outcome (correct|wrong|miss), rtMs, timeLimitMs, speed, source, extra, timestamp`
 
+`timeLimitMs` = time this item needed to reach the "too slow" line (the time available to respond).
 `rtMs` = time from the item appearing to the command being recognised
 (so for speech/gesture it includes recognition latency).
 
 ## Before user testing
 
-- Set `debugKeyboard: false` in `config.js`.
+- Set `debugKeyboard: false` and `debugPanel: false` in `config.js`.
+- Start voice mode once on the test laptop beforehand, so the speech model is already downloaded and cached.
 - Optionally set `seed` to a number so everyone gets the same item order.
 - Use "Download all sessions (CSV)" at the end of the day; data lives in that browser's localStorage.

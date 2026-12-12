@@ -7,7 +7,7 @@ const STORAGE_KEY = 'sortingGame.trials.v1';
 const COLUMNS = [
   'participant', 'mode', 'sessionId', 'sessionStart',
   'trial', 'item', 'category', 'correctSide', 'response',
-  'outcome', 'rtMs', 'speed', 'source', 'extra', 'timestamp',
+  'outcome', 'rtMs', 'timeLimitMs', 'speed', 'source', 'extra', 'timestamp',
 ];
 
 export class Logger {

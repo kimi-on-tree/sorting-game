@@ -6,13 +6,18 @@ export const CONFIG = {
   totalItems: 30,          // items per round (same for every mode → fair comparison)
   countdownSeconds: 3,     // "3, 2, 1" before the first item
 
-  // ---- difficulty: falling speed grows with each item ----
-  // speed(i) = min(maxSpeed, baseSpeed + speedIncrement * i)   [canvas px / second]
+  // ---- difficulty: every item falls faster than the previous one ----
+  // Set as the TIME an item needs from appearing to the "too slow" line (= time to respond).
+  // It shrinks linearly from firstItemSec (item 1) to lastItemSec (last item).
   // Difficulty depends on the item index, NOT on elapsed time, so a slow modality
-  // (e.g. speech) gets exactly the same speed curve as a fast one (buttons).
-  baseSpeed: 110,
-  speedIncrement: 12,
-  maxSpeed: 480,
+  // (e.g. speech) gets exactly the same curve as a fast one (buttons).
+  // The range is deliberately wide: easy for every modality at the start, too fast for every
+  // modality at the end. Where each modality starts to miss = its speed limit (compare that).
+  // Buttons are the BASELINE: they may stay near 100% (shows the task itself is doable).
+  // The end of the range must challenge the fastest NON-baseline modality (voice / gesture / eye).
+  // Pilot (1 person, 2026-12-12) with 2.5 → 0.5: buttons 100% / 559 ms, voice 80% / 916 ms.
+  firstItemSec: 2.0,
+  lastItemSec: 0.5,
 
   // ---- timing of the feedback animation (ms) ----
   sortAnimMs: 350,         // item slides into the chosen bin
@@ -28,7 +33,13 @@ export const CONFIG = {
   soundFeedback: true,     // short beeps for correct / wrong / missed
 
   // ---- voice mode ----
-  voiceLang: 'en-US',      // recogniser language (Chrome / Edge Web Speech API)
+  // 'vosk'     : local recogniser restricted to "left"/"right". Recommended (reliable, ~0.4 s, offline after first load).
+  // 'webspeech': Chrome / Edge cloud dictation. Often misses single short words.
+  voiceEngine: 'vosk',
+  // vosk engine: English model (~41 MB, cached after the first download). For the user study,
+  // consider downloading it once into the project (e.g. models/) and pointing this at the local file.
+  voskModelUrl: 'https://ccoreilly.github.io/vosk-browser/models/vosk-model-small-en-us-0.15.tar.gz',
+  voiceLang: 'en-US',      // webspeech engine: recogniser language
 
   // ---- development ----
   // Arrow keys ← → work in ANY mode. Handy while building the other modalities.
