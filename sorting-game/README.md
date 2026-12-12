@@ -10,7 +10,7 @@ ES modules need a local web server (opening `index.html` as `file://` will NOT w
 
 ```bash
 cd sorting-game
-python3 -m http.server 8000
+python -m http.server 8000      # on Windows use `python`, not `python3`
 # open http://localhost:8000 in Chrome
 ```
 
@@ -33,7 +33,7 @@ js/
   inputs/
     base.js           InputModality base class (the interface every mode implements)
     button.js         ✅ Mode 1: on-screen buttons
-    voice.js          ⏳ Mode 2: speech (stub + hints)
+    voice.js          ✅ Mode 2: speech (Web Speech API, Chrome / Edge)
     gesture.js        ⏳ Mode 3: webcam hand gesture (stub + hints)
     eyetracker.js     ⏳ Mode 4: Tobii eye tracker (stub + hints)
     index.js          registry shown on the menu (set available: true when done)
@@ -67,8 +67,18 @@ outcome (correct|wrong|miss), rtMs, speed, source, extra, timestamp`
 `rtMs` = time from the item appearing to the command being recognised
 (so for speech/gesture it includes recognition latency).
 
+## Voice mode
+
+- Chrome or Edge only; needs internet (recognition runs on Google / Microsoft servers –
+  mention this in the consent form).
+- Commands fire on the *interim* transcript, so they don't wait for the end of the sentence.
+- Misrecognitions ("write" for "right", "lift" for "left") are mapped in `WORDS` at the top of
+  `js/inputs/voice.js`. Watch the **Heard** line in the debug panel and add what you see.
+- `extra.onsetToCommandMs` in the log = time from speech onset (mic level threshold) to the
+  recognised command, i.e. the recognition latency. Use it to tune the speed curve.
+
 ## Before user testing
 
-- Set `debugKeyboard: false` in `config.js`.
+- Set `debugKeyboard: false` and `debugPanel: false` in `config.js`.
 - Optionally set `seed` to a number so everyone gets the same item order.
 - Use "Download all sessions (CSV)" at the end of the day; data lives in that browser's localStorage.

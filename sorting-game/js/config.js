@@ -27,10 +27,17 @@ export const CONFIG = {
   // ---- feedback output ----
   soundFeedback: true,     // short beeps for correct / wrong / missed
 
+  // ---- voice mode ----
+  voiceLang: 'en-US',      // recogniser language (Chrome / Edge Web Speech API)
+
   // ---- development ----
   // Arrow keys ← → work in ANY mode. Handy while building the other modalities.
   // Turn OFF for user testing (trials from the keyboard are logged with source "keyboard-debug").
   debugKeyboard: true,
+
+  // Shows recogniser details under the game (voice: transcript, command, latency).
+  // Turn OFF for user testing so every modality looks the same to participants.
+  debugPanel: true,
 
   // Logical canvas size; the canvas is scaled with CSS, game logic always uses these units.
   canvas: { width: 800, height: 600 },

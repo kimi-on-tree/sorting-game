@@ -73,11 +73,13 @@ async function startGame() {
   });
 
   // The modality only ever talks to the game through this callback.
-  input = selectedMode.create((direction, meta) => game?.handleCommand(direction, meta));
+  const thisInput = selectedMode.create((direction, meta) => game?.handleCommand(direction, meta));
+  input = thisInput;
 
   try {
-    await input.start(); // may ask for mic / camera permission
+    await thisInput.start(); // may ask for mic / camera permission
   } catch (err) {
+    if (input !== thisInput) return; // user already pressed Quit while we were waiting
     console.error(err);
     alert(`Could not start "${selectedMode.label}":\n${err.message}`);
     input.stop?.();
@@ -86,6 +88,7 @@ async function startGame() {
     showScreen('menu');
     return;
   }
+  if (input !== thisInput || !game) return; // Quit was pressed during the permission prompt
 
   logger.beginSession({ participantId, mode: selectedMode.id });
   game.start();

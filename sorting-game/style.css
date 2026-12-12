@@ -198,6 +198,48 @@ button.ghost { background: transparent; color: var(--muted); }
 #btn-left:active  { box-shadow: 0 2px 0 var(--mint-deep); }
 #btn-right:active { box-shadow: 0 2px 0 var(--lavender-deep); }
 
+/* ---- voice panel (created by js/inputs/voice.js) ---- */
+.voice-panel {
+  width: 100%; max-width: 800px;
+  background: var(--white);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 12px 18px;
+  display: flex; flex-direction: column; gap: 10px;
+}
+.vp-status { display: flex; align-items: center; gap: 12px; font-weight: 800; }
+.vp-mic {
+  display: grid; place-items: center; flex: none;
+  width: 42px; height: 42px; border-radius: 50%;
+  font-size: 1.2rem;
+  background: var(--sky-soft); border: 2px solid var(--sky);
+  transition: transform 0.1s, background 0.1s, border-color 0.1s;
+}
+.voice-panel.speaking .vp-mic { background: var(--pink-soft); border-color: var(--pink-deep); transform: scale(1.08); }
+.vp-state { flex: none; color: var(--muted); }
+.vp-state.ok { color: var(--mint-deep); }
+.vp-state.warn { color: var(--lemon-deep); }
+.vp-state.error { color: #d9536f; }
+.vp-meter {
+  flex: 1; height: 14px; min-width: 80px;
+  background: var(--cream); border: 2px solid var(--line); border-radius: 999px; overflow: hidden;
+}
+.vp-level { height: 100%; width: 0; background: var(--sky); border-radius: 999px; transition: width 60ms linear; }
+.voice-panel.speaking .vp-level { background: var(--pink); }
+
+.vp-debug {
+  display: grid; grid-template-columns: 80px 1fr; gap: 4px 12px;
+  font-size: 0.9rem; padding-top: 10px; border-top: 2px dashed var(--line);
+}
+.vp-debug.hidden { display: none; }
+.vp-key { color: var(--muted); font-weight: 700; }
+.vp-transcript { font-weight: 700; }
+.vp-transcript.interim { color: var(--muted); font-style: italic; }
+.vp-command { font-weight: 800; }
+.vp-command.left { color: var(--mint-deep); }
+.vp-command.right { color: var(--lavender-deep); }
+.vp-latency { font-variant-numeric: tabular-nums; }
+
 /* ---- results ---- */
 .stats {
   display: grid;
