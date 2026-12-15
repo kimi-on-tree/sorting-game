@@ -28,8 +28,8 @@ export const MODALITIES = [
     label: 'Hand gesture',
     icon: '✋',
     description: 'Swipe left / right at the webcam',
-    available: false,
-    create: (onCommand) => new GestureInput(onCommand),
+    available: true,
+    create: (onCommand, onError, getTrialStart) => new GestureInput(onCommand, onError, getTrialStart),
   },
   {
     id: 'eye',

@@ -212,7 +212,9 @@ js/
     base.js           InputModality base class (the interface every mode implements)
     button.js         ✅ Mode 1: on-screen buttons
     voice.js          ✅ Mode 2: speech (Vosk, local, restricted to left/right)
-    gesture.js        ⏳ Mode 3: webcam hand gesture (stub + hints)
+    gesture.js        ✅ Mode 3: webcam hand gesture (MediaPipe)
+    gesture-worker.js    hand landmark detection in a Web Worker
+    swipe.js             palm motion → left / right
     eyetracker.js     ⏳ Mode 4: Tobii eye tracker (stub + hints)
     index.js          registry shown on the menu (set available: true when done)
 ```
@@ -251,6 +253,24 @@ Speed depends on the **item number**, not elapsed time, so every modality faces 
 - Words that *sound* like the commands also trigger them ("write" → right, "light"/"lift" → left).
   Unrelated words ("hello", "up", "okay", …) are ignored.
 - Alternative: `voiceEngine: 'webspeech'` (Chrome's cloud dictation). Less reliable for single words.
+
+## Hand gesture mode
+
+Select **Hand gesture**, press **Start** and allow camera access in Chrome. The first
+load needs internet for MediaPipe and its hand model. Frames are processed locally.
+Hold one hand near the centre of the mirrored preview to start the countdown.
+Swipe to your left for fruit or right for trash, then bring your hand back during feedback.
+Keep your wrist in view. With `debugPanel` enabled, the top bar shows tracking status,
+the last direction and the detected motion duration.
+
+The detector tracks the palm using the wrist and four knuckles. Swipe horizontally
+by 7% of the frame width within 150 ms, or 14% within 300 ms. A two-frame flick
+also needs matching wrist motion. Each item starts with a fresh motion history.
+Only frames sampled while the item is falling count, so returning your hand during
+feedback cannot block the next swipe. In the CSV, `extra`
+includes signed displacement `dx` (positive to your right), `durationMs` for the
+qualifying motion segment and `frameToCommandMs` from sampling the last video frame
+to receiving its tracking result. The latter excludes camera capture latency.
 
 ## Logged data (one row per item)
 

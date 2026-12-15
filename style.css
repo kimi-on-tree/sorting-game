@@ -198,6 +198,41 @@ button.ghost { background: transparent; color: var(--muted); }
 #btn-left:active  { box-shadow: 0 2px 0 var(--mint-deep); }
 #btn-right:active { box-shadow: 0 2px 0 var(--lavender-deep); }
 
+/* ---- mirrored camera setup and in-game gesture monitor ---- */
+.gesture-panel:not([hidden]) {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--white);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 6px 16px 6px 6px;
+  font-size: 0.9rem;
+}
+.gesture-panel video {
+  width: 76px;
+  aspect-ratio: 4 / 3;
+  background: var(--peach-soft);
+  border-radius: 12px;
+  transform: scaleX(-1);
+}
+.gesture-panel span { display: block; color: var(--muted); font-variant-numeric: tabular-nums; }
+.gesture-panel.setup {
+  width: min(100%, 520px);
+  flex-direction: column;
+  text-align: center;
+  padding: 18px;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+.gesture-panel.setup video { width: 100%; }
+.gesture-panel.setup strong { font-size: 1.2rem; }
+.gesture-panel.setup + #game-canvas { display: none; }
+@media (max-width: 540px) {
+  .game-topbar:has(.gesture-panel) { flex-wrap: wrap; row-gap: 10px; }
+  .game-topbar .gesture-panel { order: 1; width: 100%; }
+}
+
 /* ---- voice panel (created by js/inputs/voice.js) ---- */
 .voice-panel {
   width: 100%; max-width: 800px;
