@@ -261,3 +261,77 @@ button.ghost { background: transparent; color: var(--muted); }
 .stat .label { color: var(--muted); font-size: 0.85rem; font-weight: 700; margin-top: 4px; }
 .actions { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
 .actions.small button { font-size: 0.9rem; }
+
+/* eye tracking */
+.ep-actions { display: flex; gap: 12px; justify-content: center; }
+.ep-actions.hidden { display: none; }
+.ep-actions .primary { font-size: 1rem; padding: 10px 32px; }
+
+/* zones on top of the canvas that fill up while you look at them */
+.eye-overlay { position: fixed; pointer-events: none; z-index: 50; }
+.eye-zone {
+  position: absolute; top: 0; bottom: 0; width: var(--zone);
+  overflow: hidden; transition: background 0.1s;
+}
+.eye-zone.left  { left: 0;  border-radius: 24px 0 0 24px; }
+.eye-zone.right { right: 0; border-radius: 0 24px 24px 0; }
+.eye-zone.on { background: rgba(220, 211, 247, 0.18); }
+.eye-fill {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 0;
+  background: rgba(201, 79, 128, 0.16);
+}
+.eye-zone.fired .eye-fill { background: rgba(47, 143, 107, 0.16); }
+.eye-dot-gaze {
+  position: absolute; left: -11px; top: -11px; width: 22px; height: 22px;
+  border-radius: 50%;
+  background: rgba(247, 184, 207, 0.45);
+  border: 3px solid rgba(201, 79, 128, 0.8);
+  transition: transform 50ms linear;
+}
+
+/* calibration screens */
+.eye-cal {
+  position: fixed; inset: 0; z-index: 1000;
+  background: rgba(255, 247, 240, 0.97);
+  font-family: var(--font); color: var(--text);
+}
+.eye-cal-card {
+  position: absolute; left: 50%; bottom: 8%; transform: translateX(-50%);
+  width: min(520px, 92vw);
+  background: var(--white); border-radius: 24px; box-shadow: var(--shadow-lg);
+  padding: 22px 26px; text-align: center;
+}
+.eye-cal-card h2 { color: var(--text); font-size: 1.3rem; margin: 0 0 8px; }
+.eye-cal-card p { color: var(--muted); line-height: 1.45; margin: 6px 0; }
+.eye-cal-face { font-weight: 800; }
+.eye-cal-face.ok { color: var(--mint-deep); }
+.eye-cal-buttons { display: flex; gap: 12px; justify-content: center; margin-top: 12px; }
+.eye-cal-help {
+  position: absolute; left: 50%; top: 28%; transform: translateX(-50%);
+  width: min(560px, 80vw); text-align: center; color: var(--muted); font-weight: 700; line-height: 1.5;
+}
+.eye-cal-help button { margin-left: 8px; padding: 4px 14px; font-size: 0.9rem; }
+.eye-cal { user-select: none; -webkit-user-select: none; }
+.eye-dot {
+  --p: 0;
+  position: absolute;
+  /* negative margins instead of transform, since button:active also sets a transform */
+  width: 34px; height: 34px; margin: -17px 0 0 -17px; padding: 0; border-radius: 50%;
+  border: 3px solid var(--pink-deep);
+  background: conic-gradient(var(--pink-deep) calc(var(--p) * 360deg), var(--pink-soft) 0);
+}
+.eye-dot::after {
+  content: ''; position: absolute; left: 50%; top: 50%; width: 8px; height: 8px;
+  transform: translate(-50%, -50%); border-radius: 50%; background: var(--white);
+}
+.eye-dot:active { transform: none !important; }
+.eye-dot.recording { transform: scale(1.25); transition: transform 0.15s; }
+.eye-dot.done { border-color: var(--mint-deep); background: var(--mint); pointer-events: none; }
+
+/* WebGazer camera preview */
+/* in Safari the hidden preview is still there and blocks clicks in the top left corner */
+#webgazerVideoContainer { z-index: 1001 !important; border-radius: 12px; overflow: hidden; pointer-events: none !important; }
+#webgazerVideoContainer * { pointer-events: none !important; }
+body.eye-video-centre #webgazerVideoContainer {
+  top: 12% !important; left: 50% !important; transform: translateX(-50%);
+}

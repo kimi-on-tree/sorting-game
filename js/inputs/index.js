@@ -35,8 +35,8 @@ export const MODALITIES = [
     id: 'eye',
     label: 'Eye tracking',
     icon: '👁️',
-    description: 'Look at the bin (Tobii)',
-    available: false,
+    description: 'Look at the bin (webcam)',
+    available: true,
     create: (onCommand) => new EyeTrackerInput(onCommand),
   },
 ];
