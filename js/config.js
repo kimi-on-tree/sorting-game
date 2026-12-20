@@ -41,6 +41,14 @@ export const CONFIG = {
   voskModelUrl: 'https://ccoreilly.github.io/vosk-browser/models/vosk-model-small-en-us-0.15.tar.gz',
   voiceLang: 'en-US',      // webspeech engine: recogniser language
 
+  // eye tracking (webcam)
+  eyeDwellMs: 400,          // how long to look at a bin before it counts
+  eyeZoneWidth: 0.33,       // width of each side zone, as a fraction of the canvas
+  eyeSmoothingSamples: 3,   // average over the last few gaze points
+  eyeShowGazeDot: true,
+  eyeDriftCorrection: true,
+  eyeDriftWindowMs: 6000,   // time window for the drift correction
+
   // ---- development ----
   // Arrow keys ← → work in ANY mode. Handy while building the other modalities.
   // Turn OFF for user testing (trials from the keyboard are logged with source "keyboard-debug").

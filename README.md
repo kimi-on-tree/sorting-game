@@ -17,7 +17,7 @@ The game is only a controlled task; the **input modality is the one thing that c
 | Buttons | Click LEFT / RIGHT on screen | **Baseline** (familiar, fast input) |
 | Voice | Say "left" / "right" (laptop microphone) | Compared with the baseline |
 | Hand gesture | Gesture at the webcam | Compared with the baseline |
-| Eye tracking | Look at the bin (Tobii eye tracker) | Compared with the baseline |
+| Eye tracking | Look at the bin (laptop webcam, WebGazer.js) | Compared with the baseline |
 
 ### Design decisions (and why)
 
@@ -213,7 +213,7 @@ js/
     button.js         ✅ Mode 1: on-screen buttons
     voice.js          ✅ Mode 2: speech (Vosk, local, restricted to left/right)
     gesture.js        ⏳ Mode 3: webcam hand gesture (stub + hints)
-    eyetracker.js     ⏳ Mode 4: Tobii eye tracker (stub + hints)
+    eyetracker.js     ✅ Mode 4: webcam eye tracking (WebGazer, dwell selection)
     index.js          registry shown on the menu (set available: true when done)
 ```
 
@@ -252,6 +252,30 @@ Speed depends on the **item number**, not elapsed time, so every modality faces 
   Unrelated words ("hello", "up", "okay", …) are ignored.
 - Alternative: `voiceEngine: 'webspeech'` (Chrome's cloud dictation). Less reliable for single words.
 
+## Eye-tracking mode
+
+- Uses the **laptop webcam** with [WebGazer.js](https://webgazer.cs.brown.edu) (runs in the browser;
+  no Tobii or other hardware). First start downloads ~2 MB library + face model; needs internet.
+  Video is processed locally and never leaves the computer.
+- **Calibration** (first round after loading the page): centre your face in the camera preview,
+  then click each of the 9 dots **once** and keep looking at it until it turns green (~1 s).
+  Then a check step: look at the
+  left / right bin, the side should light up. Press **Start game** (or **Recalibrate**).
+  Later rounds reuse the calibration and only show the check step.
+- **Selection = dwell:** the canvas is split into LEFT | centre | RIGHT columns
+  (`eyeZoneWidth` in `config.js`). Looking into a side column for `eyeDwellMs` (400 ms) selects it.
+  The gaze must return to the centre before the next command (avoids accidental repeats).
+  Height is ignored on purpose: webcam gaze is much less precise than a dedicated eye tracker
+  (~2–5° error vs. ~0.5–1°).
+- **Drift correction** (`eyeDriftCorrection`): webcam gaze slowly drifts when the head moves.
+  Since players mostly look at the falling item in the centre, the median gaze of the last 6 s is
+  used as the current centre and the zones move with it. The debug panel shows the current `Drift`.
+- Logged in `extra`: `dwellMs` (zone entered → command), `gazeX` (raw canvas x), `driftX`, `sampleHz`.
+  `rtMs` **includes** the dwell time; subtract `dwellMs` to get the time the eyes reached the bin.
+- Tips: even light on the face (no bright window behind), keep the head still, laptop on a table.
+  If the dot drifts, press Quit → Start and choose **Recalibrate**.
+- The camera stays on after the first round (paused); reload the page to switch it off.
+
 ## Logged data (one row per item)
 
 `participant, mode, sessionId, sessionStart, trial, item, category, correctSide, response,
@@ -265,5 +289,7 @@ outcome (correct|wrong|miss), rtMs, timeLimitMs, speed, source, extra, timestamp
 
 - Set `debugKeyboard: false` and `debugPanel: false` in `config.js`.
 - Start voice mode once on the test laptop beforehand, so the speech model is already downloaded and cached.
+- Eye tracking: calibrate every participant (reload the page between participants so the previous
+  person's calibration is not reused).
 - Optionally set `seed` to a number so everyone gets the same item order.
 - Use "Download all sessions (CSV)" at the end of the day; data lives in that browser's localStorage.

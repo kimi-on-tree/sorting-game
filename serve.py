@@ -31,9 +31,18 @@ class NoCacheHandler(http.server.SimpleHTTPRequestHandler):
         super().end_headers()
 
 
+class Server(http.server.ThreadingHTTPServer):
+    # skip the hostname lookup in server_bind(), it can hang on some networks
+    def server_bind(self):
+        import socketserver
+        socketserver.TCPServer.server_bind(self)
+        self.server_name = "localhost"
+        self.server_port = self.server_address[1]
+
+
 if __name__ == "__main__":
     handler = functools.partial(NoCacheHandler, directory=ROOT)
-    with http.server.ThreadingHTTPServer(("127.0.0.1", PORT), handler) as server:
+    with Server(("127.0.0.1", PORT), handler) as server:
         print(f"Serving {ROOT}")
         print(f"Open http://localhost:{PORT}  (Ctrl+C to stop)")
         server.serve_forever()
