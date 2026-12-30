@@ -307,6 +307,8 @@ outcome (correct|wrong|miss), rtMs, timeLimitMs, speed, source, extra, timestamp
 
 ## Before user testing
 
+Full procedure for organisers and instructions for participants: see [TESTING.md](TESTING.md).
+
 - Set `debugKeyboard: false` and `debugPanel: false` in `config.js`.
 - Start voice mode once on the test laptop beforehand, so the speech model is already downloaded and cached.
 - Eye tracking: calibrate every participant (reload the page between participants so the previous
