@@ -63,6 +63,7 @@ async function startGame() {
   showScreen('game');
   $('mode-label').textContent = `${selectedMode.icon} ${selectedMode.label}`;
   renderer.resize();
+  renderer.drawIdle(); // bins are visible while the input starts / calibrates
 
   game = new Game({
     renderer,

@@ -57,6 +57,15 @@ export class Renderer {
     this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
 
+  // just the background and bins, used while calibrating
+  drawIdle() {
+    this.ctx.clearRect(0, 0, this.W, this.H);
+    this.drawBackground();
+    this.drawDeadline();
+    this.drawBin('left', null);
+    this.drawBin('right', null);
+  }
+
   draw(s) {
     const { ctx, W, H } = this;
     ctx.clearRect(0, 0, W, H);
