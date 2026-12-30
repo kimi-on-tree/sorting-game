@@ -4,6 +4,58 @@ Items fall from the top. Sort **Fruit → LEFT** and **Trash → RIGHT**.
 Each item falls faster than the previous one. The same game can be played with
 different input modalities (buttons, voice, hand gesture, eye tracking).
 
+## What the study investigates
+
+**Research question:** How do different input modalities compare in a fast, time-pressured
+binary choice task, in terms of speed and accuracy, and at what speed does each one stop
+being usable?
+
+The game is only a controlled task; the **input modality is the one thing that changes**:
+
+| Condition | Input | Role |
+|---|---|---|
+| Buttons | Click LEFT / RIGHT on screen | **Baseline** (familiar, fast input) |
+| Voice | Say "left" / "right" (laptop microphone) | Compared with the baseline |
+| Hand gesture | Gesture at the webcam | Compared with the baseline |
+| Eye tracking | Look at the bin (laptop webcam, WebGazer.js) | Compared with the baseline |
+
+### Design decisions (and why)
+
+- **Same game for every modality.** Items, rules, feedback and difficulty curve are identical;
+  each modality only sends "left" / "right" to the shared game core. Any difference in
+  results can therefore be attributed to the modality.
+- **The sorting decision is deliberately easy** (fruit vs. trash). Mistakes should come from the
+  input method, not from not knowing the answer.
+- **Difficulty = time pressure.** The time an item needs to reach the "too slow" line shrinks
+  from 2.0 s (item 1) to 0.5 s (item 30) – see `js/config.js`. Every modality starts easy and
+  is pushed towards its limit; where it starts to miss is its **speed limit**.
+- **Buttons are the baseline and may stay near 100 %.** That shows the task itself is doable,
+  so lower scores in the other conditions are caused by the modality.
+- Difficulty depends on the **item number, not elapsed time**, so a slow modality does not get
+  easier items.
+
+### What we measure (logged automatically, one row per item)
+
+- **Accuracy**: correct / wrong / too slow (miss) for each item.
+- **Reaction time** (`rtMs`): item appears → command recognised, including the system's
+  recognition delay.
+- **Time available** (`timeLimitMs`): lets us plot accuracy against speed per modality.
+- **Recognition latency** (voice: `onsetToCommandMs`): start of speech → command recognised.
+
+Planned analysis: compare each modality with the baseline – accuracy as a function of
+`timeLimitMs`, the speed at which accuracy drops, and the extra reaction time compared with buttons.
+
+First pilot (1 person, old curve 2.5 → 0.5 s): buttons 100 % / 559 ms, voice 80 % / 916 ms.
+
+### Still to decide as a group
+
+- [ ] Hypotheses (e.g. expected ranking of the modalities)
+- [ ] Subjective measures after each condition (e.g. a workload or usability questionnaire)
+- [ ] Number of participants and how to recruit them
+- [ ] Order of conditions per participant (e.g. counterbalanced, so later conditions don't benefit from practice)
+- [ ] Practice round before each condition
+- [ ] Final difficulty curve (after pilots of gesture and eye tracking)
+
 ## Getting started (for teammates)
 
 You only need **Google Chrome** and **Python 3**. No other installation.
@@ -160,8 +212,10 @@ js/
     base.js           InputModality base class (the interface every mode implements)
     button.js         ✅ Mode 1: on-screen buttons
     voice.js          ✅ Mode 2: speech (Vosk, local, restricted to left/right)
-    gesture.js        ⏳ Mode 3: webcam hand gesture (stub + hints)
-    eyetracker.js     ⏳ Mode 4: Tobii eye tracker (stub + hints)
+    gesture.js        ✅ Mode 3: webcam hand gesture (MediaPipe)
+    gesture-worker.js    hand landmark detection in a Web Worker
+    swipe.js             palm motion → left / right
+    eyetracker.js     ✅ Mode 4: webcam eye tracking (WebGazer, dwell selection)
     index.js          registry shown on the menu (set available: true when done)
 ```
 
@@ -200,6 +254,48 @@ Speed depends on the **item number**, not elapsed time, so every modality faces 
   Unrelated words ("hello", "up", "okay", …) are ignored.
 - Alternative: `voiceEngine: 'webspeech'` (Chrome's cloud dictation). Less reliable for single words.
 
+## Hand gesture mode
+
+Select **Hand gesture**, press **Start** and allow camera access in Chrome. The first
+load needs internet for MediaPipe and its hand model. Frames are processed locally.
+Hold one hand near the centre of the mirrored preview to start the countdown.
+Swipe to your left for fruit or right for trash, then bring your hand back during feedback.
+Keep your wrist in view. With `debugPanel` enabled, the top bar shows tracking status,
+the last direction and the detected motion duration.
+
+The detector tracks the palm using the wrist and four knuckles. Swipe horizontally
+by 7% of the frame width within 150 ms, or 14% within 300 ms. A two-frame flick
+also needs matching wrist motion. Each item starts with a fresh motion history.
+Only frames sampled while the item is falling count, so returning your hand during
+feedback cannot block the next swipe. In the CSV, `extra`
+includes signed displacement `dx` (positive to your right), `durationMs` for the
+qualifying motion segment and `frameToCommandMs` from sampling the last video frame
+to receiving its tracking result. The latter excludes camera capture latency.
+
+## Eye-tracking mode
+
+- Uses the **laptop webcam** with [WebGazer.js](https://webgazer.cs.brown.edu) (runs in the browser;
+  no Tobii or other hardware). First start downloads ~2 MB library + face model; needs internet.
+  Video is processed locally and never leaves the computer.
+- **Calibration** (first round after loading the page): centre your face in the camera preview,
+  then click each of the 9 dots **once** and keep looking at it until it turns green (~1 s).
+  Then a check step: look at the
+  left / right bin, the side should light up. Press **Start game** (or **Recalibrate**).
+  Later rounds reuse the calibration and only show the check step.
+- **Selection = dwell:** the canvas is split into LEFT | centre | RIGHT columns
+  (`eyeZoneWidth` in `config.js`). Looking into a side column for `eyeDwellMs` (400 ms) selects it.
+  The gaze must return to the centre before the next command (avoids accidental repeats).
+  Height is ignored on purpose: webcam gaze is much less precise than a dedicated eye tracker
+  (~2–5° error vs. ~0.5–1°).
+- **Drift correction** (`eyeDriftCorrection`): webcam gaze slowly drifts when the head moves.
+  Since players mostly look at the falling item in the centre, the median gaze of the last 6 s is
+  used as the current centre and the zones move with it. The debug panel shows the current `Drift`.
+- Logged in `extra`: `dwellMs` (zone entered → command), `gazeX` (raw canvas x), `driftX`, `sampleHz`.
+  `rtMs` **includes** the dwell time; subtract `dwellMs` to get the time the eyes reached the bin.
+- Tips: even light on the face (no bright window behind), keep the head still, laptop on a table.
+  If the dot drifts, press Quit → Start and choose **Recalibrate**.
+- The camera stays on after the first round (paused); reload the page to switch it off.
+
 ## Logged data (one row per item)
 
 `participant, mode, sessionId, sessionStart, trial, item, category, correctSide, response,
@@ -211,7 +307,11 @@ outcome (correct|wrong|miss), rtMs, timeLimitMs, speed, source, extra, timestamp
 
 ## Before user testing
 
+Full procedure for organisers and instructions for participants: see [TESTING.md](TESTING.md).
+
 - Set `debugKeyboard: false` and `debugPanel: false` in `config.js`.
 - Start voice mode once on the test laptop beforehand, so the speech model is already downloaded and cached.
+- Eye tracking: calibrate every participant (reload the page between participants so the previous
+  person's calibration is not reused).
 - Optionally set `seed` to a number so everyone gets the same item order.
 - Use "Download all sessions (CSV)" at the end of the day; data lives in that browser's localStorage.

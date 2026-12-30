@@ -63,6 +63,7 @@ async function startGame() {
   showScreen('game');
   $('mode-label').textContent = `${selectedMode.icon} ${selectedMode.label}`;
   renderer.resize();
+  renderer.drawIdle(); // bins are visible while the input starts / calibrates
 
   game = new Game({
     renderer,
@@ -72,8 +73,16 @@ async function startGame() {
     onEnd: endGame,
   });
 
-  // The modality only ever talks to the game through this callback.
-  const thisInput = selectedMode.create((direction, meta) => game?.handleCommand(direction, meta));
+  // Continuous motion inputs need to distinguish a new trial from a return movement.
+  const thisInput = selectedMode.create(
+    (direction, meta) => game?.handleCommand(direction, meta),
+    (error) => {
+      if (input !== thisInput) return;
+      quitGame();
+      alert(error.message);
+    },
+    () => game?.phase === 'falling' ? game.item.spawnTime : null,
+  );
   input = thisInput;
 
   try {
