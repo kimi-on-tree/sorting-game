@@ -81,7 +81,6 @@ order for 4 conditions (B = buttons, V = voice, G = hand gesture, E = eye tracki
 | P03, P07, P11, … | G | E | V | B |
 | P04, P08, P12, … | E | B | G | V |
 
-The final order (and whether buttons as the baseline always come first) is still a group decision.
 
 ### 1.4 Mode-specific notes for the organiser
 
